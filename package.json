@@ -1,0 +1,12 @@
+{
+  "name": "coolcat-scheduled-reporting",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cool Cat Plant Services — Daily Report and Scheduled Load Reports (interactive prototype)",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

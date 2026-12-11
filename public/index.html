@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cool Cat Daily Reporting</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#ED1C24;--red-dk:#c9141b;--red-lt:#fdeced;--ink:#1d1d1f;--muted:#6b6f76;--line:#e4e6ea;
+  --bg:#f4f5f7;--card:#fff;--green:#1f8a4c;--blue:#1565d8;--amber:#f5b942;--teal:#17a2b8;--dark:#1f2328;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Poppins,system-ui,sans-serif;font-size:12px;color:var(--ink);background:var(--bg)}
+button{font-family:inherit;cursor:pointer}
+select,input{font-family:inherit;font-size:12px;color:var(--ink)}
+svg.i{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+.app{display:flex;min-height:100vh}
+.side{width:176px;background:var(--red);color:#fff;flex-shrink:0;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{background:#fff;height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#222;line-height:1}
+.logo b{font-family:"Brush Script MT","Segoe Script",cursive;font-size:28px;font-weight:400}
+.logo b span{color:var(--red)}
+.logo small{font-size:6.5px;font-weight:700;margin-top:3px;letter-spacing:.3px}
+.side h6{font-size:8px;letter-spacing:1.5px;margin:18px 0 6px 20px;font-weight:700;opacity:.9}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 16px;color:#fff;text-decoration:none;font-size:10.5px;font-weight:500;cursor:pointer;user-select:none}
+.nav-item:hover{background:rgba(0,0,0,.08)}
+.nav-item .car{margin-left:auto;transition:transform .2s}
+.grp.open .nav-item .car{transform:rotate(90deg)}
+.grp .sub{display:none;background:rgba(0,0,0,.08)}
+.grp.open .sub{display:block}
+.sub a{display:block;padding:7px 16px 7px 40px;font-size:10px;color:#fff;text-decoration:none;cursor:pointer}
+.sub a:hover{background:rgba(0,0,0,.06)}
+.sub a.on{background:rgba(0,0,0,.2);font-weight:600}
+.main{flex:1;min-width:0}
+.topnav{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:flex-end;padding:0 40px;gap:22px}
+.topnav a{color:var(--ink);text-decoration:none;font-size:13.5px;padding:0 0 14px;border-bottom:3px solid transparent;cursor:pointer}
+.topnav a.on{border-color:var(--red)}
+.content{padding:18px 24px 40px}
+.pagehead{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px}
+.pagehead h1{font-size:16px;font-weight:600;margin:0;display:flex;align-items:center;gap:12px}
+.arrow{width:30px;height:24px;background:var(--red);clip-path:polygon(0 25%,55% 25%,55% 0,100% 50%,55% 100%,55% 75%,0 75%)}
+.crumb{font-size:10px;color:var(--muted);margin-top:2px;font-weight:400}
+
+.btn{border:1px solid var(--line);background:#fff;border-radius:4px;padding:6px 12px;font-size:10.5px;color:var(--ink);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{filter:brightness(.97)}
+.btn.back{color:var(--red);border-color:#f3c3c5}
+.btn.pill{border-radius:16px;padding:7px 15px;font-weight:600;border:0}
+.btn.teal{background:var(--teal);color:#fff}
+.btn.green{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.amber{background:var(--amber);color:#4a3200}
+.btn.amber2{background:#ffd666;color:#4a3200}
+.btn.dark{background:var(--dark);color:#fff;border-color:var(--dark)}
+.btn.red{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.blue{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.out-red{color:var(--red);border-color:var(--red)}
+.btn.out-blue{color:var(--blue);border-color:var(--blue)}
+.btn.out-green{color:var(--green);border-color:var(--green)}
+.btn.sm{padding:4px 9px;font-size:10px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.kpi.warn{border-left:3px solid var(--red)}
+.kpi h5{margin:0 0 8px;font-size:8.5px;letter-spacing:.8px;color:#444;display:flex;align-items:center;gap:6px;text-transform:uppercase}
+.kpi .v{font-size:21px;font-weight:700}
+.kpi .s{font-size:9.5px;color:var(--muted);margin-top:3px}
+.kpi .s.g{color:var(--green);font-weight:600}
+.kpi .s.r{color:var(--red);font-weight:600}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:12px;display:flex;align-items:center;gap:7px}
+.lbl{display:block;font-size:8.5px;font-weight:700;letter-spacing:.6px;color:#444;margin-bottom:5px;text-transform:uppercase}
+.inp,.sel{width:100%;border:1px solid #d6d9de;border-radius:4px;padding:7px 9px;background:#fff;height:33px}
+.gs{display:flex;gap:10px;margin-bottom:12px}
+.gs .lbl{color:var(--blue)}
+.fgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.factions{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:10px;border:1px solid var(--line);background:#fafafa;border-radius:12px;padding:4px 10px;cursor:pointer}
+.chip.on{background:var(--red);color:#fff;border-color:var(--red)}
+
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.toolbar .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;font-size:10.5px;padding:6px 12px;color:var(--ink)}
+.seg button.on{background:var(--dark);color:#fff}
+
+table{width:100%;border-collapse:collapse;table-layout:auto}
+.tbl{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.tbl th{background:var(--red);color:#fff;text-align:left;font-size:9.5px;text-transform:uppercase;letter-spacing:.3px;padding:8px 6px;font-weight:600;vertical-align:bottom;line-height:1.25}
+.tbl td{padding:7px 6px;border-bottom:1px solid #eef0f2;font-size:11.5px;vertical-align:middle;line-height:1.35}
+.tbl tr:hover td{background:#fff8f8}
+.tbl td .muted{color:var(--muted);font-size:10px}
+.tbl.dk th{background:var(--dark)}
+.reg{display:inline-block;background:#3a3f46;color:#fff;border-radius:3px;font-size:9px;font-weight:700;padding:2px 5px;letter-spacing:.3px}
+.tag{display:inline-block;font-size:9px;font-weight:600;border-radius:3px;padding:2px 6px;background:#eef0f2;color:#333;white-space:nowrap}
+.tag.g{background:#e3f4ea;color:var(--green)}
+.tag.r{background:var(--red-lt);color:var(--red)}
+.tag.b{background:#e5efff;color:var(--blue)}
+.tag.a{background:#fff3d6;color:#8a5b00}
+.tag.t{background:#dff4f7;color:#0e7c8c}
+.norate{color:var(--red);font-weight:700;font-size:10px}
+.acts{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.acts .btn{justify-content:center}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;font-size:10.5px;color:var(--muted)}
+.pager{display:flex;gap:4px}
+.pager button{border:1px solid var(--line);background:#fff;min-width:28px;height:26px;border-radius:3px;font-size:10.5px}
+.pager button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.bulk{display:flex;gap:8px;align-items:center;background:var(--dark);color:#fff;border-radius:6px;padding:8px 12px;margin-bottom:10px;font-size:11px}
+.bulk .btn{border:0}
+tr.tot td{font-weight:700;background:#fafafa}
+
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(15,18,22,.5);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:30px 0}
+.ov.show{display:flex}
+.modal{background:#fff;border-radius:8px;width:560px;max-width:94vw;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal.wide{width:900px}
+.modal.sm{width:400px}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.mh h2{margin:0;font-size:15px}
+.mh .x{border:0;background:none;font-size:20px;color:#888;line-height:1}
+.mb{padding:16px 20px;max-height:calc(100vh - 200px);overflow:auto}
+.mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--line)}
+.box{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:12px}
+.box h4{margin:0 0 10px;font-size:9.5px;letter-spacing:.8px;text-transform:uppercase}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.radio{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.radio:last-child{border-bottom:0}
+.radio input{margin-top:2px;accent-color:var(--red)}
+.radio b{font-size:11px}
+.radio div small{display:block;color:var(--muted);font-size:9.5px;margin-top:2px}
+.fmt label{display:flex;gap:7px;align-items:center;font-size:10px;font-weight:600;margin-bottom:7px;cursor:pointer}
+.fmt input{accent-color:var(--red)}
+.chk{display:flex;gap:7px;align-items:center;font-size:10.5px;margin-bottom:6px;cursor:pointer}
+.chk input{accent-color:var(--red)}
+.recip{display:flex;justify-content:space-between;align-items:center;background:#f6f7f9;border-radius:4px;padding:7px 10px;margin-bottom:5px;font-size:11px}
+.recip button{border:0;background:none;color:var(--red);font-weight:600;font-size:10px}
+.addr{display:flex;gap:8px;margin-top:6px}
+
+/* paper */
+.paper{background:#fff;border:1px solid #ddd;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:26px 30px;margin:0 auto 18px;max-width:820px;font-size:11px}
+.paper .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--red);padding-bottom:12px;margin-bottom:14px}
+.paper .ph .lg b{font-family:"Brush Script MT","Segoe Script",cursive;font-size:30px;font-weight:400}
+.paper .ph .lg b span{color:var(--red)}
+.paper .ph .lg small{display:block;font-size:8px;font-weight:700}
+.paper .ph .meta{text-align:right;font-size:10px;color:#444;line-height:1.6}
+.paper h2{font-size:15px;margin:0 0 4px}
+.paper .sumrow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 16px}
+.paper .sumrow div{border:1px solid var(--line);border-radius:5px;padding:8px 10px}
+.paper .sumrow b{display:block;font-size:16px}
+.paper .sumrow small{font-size:8.5px;text-transform:uppercase;letter-spacing:.5px;color:#555}
+.paper table th{background:#f1f2f4;font-size:9px;text-transform:uppercase;text-align:left;padding:6px 5px;border-bottom:1px solid #ccc}
+.paper table td{padding:5px;border-bottom:1px solid #eee;font-size:10px;vertical-align:top}
+.paper h4{margin:16px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--red)}
+.dk-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #ccc}
+.dk-grid div{padding:8px 10px;border-bottom:1px solid #ddd;border-right:1px solid #ddd}
+.dk-grid div:nth-child(2n){border-right:0}
+.dk-grid small{display:block;font-size:8.5px;text-transform:uppercase;color:#666;letter-spacing:.4px}
+.dk-grid b{font-size:11.5px}
+.sig{height:60px;border:1px dashed #bbb;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:"Segoe Script","Brush Script MT",cursive;font-size:20px;color:#223}
+.email{max-width:820px;margin:0 auto 12px;background:#f6f7f9;border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:11px;line-height:1.7}
+.email b{display:inline-block;width:62px;color:#555}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--dark);color:#fff;padding:10px 18px;border-radius:6px;font-size:11.5px;transition:transform .25s;z-index:99;display:flex;gap:8px;align-items:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.hide{display:none!important}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.hist .st{font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo"><b>Cool <span>Cat</span></b><small>Plant Services Limited</small></div>
+    <div class="nav-item" data-go="dash"><svg class="i" viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Dashboard</div>
+    <h6>MAIN</h6>
+    <div class="grp"><div class="nav-item tg"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11a3 3 0 100-6M21 20c0-2-1-4-3-4.5"/></svg>Employees<svg class="i car" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="sub"><a data-go="soon">All Employees</a><a data-go="soon">Timesheets</a></div></div>
+    <div class="grp"><div class="nav-item tg"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>Customers<svg class="i car" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="sub"><a data-go="soon">All Customers</a><a data-go="soon">Customer Rates</a></div></div>
+    <h6>OPERATIONS</h6>
+    <div class="grp open" id="grpLoads"><div class="nav-item tg"><svg class="i" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/></svg>Loads<svg class="i car" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="sub">
+        <a data-go="soon">Jobs</a>
+        <a data-go="soon">Invoiced</a>
+        <a data-go="soon">Tip Locations</a>
+        <a data-go="soon">Categories</a>
+        <a data-go="report" class="on">Daily Report</a>
+        <a data-go="sched">Scheduled Reports</a>
+        <a data-go="hist">Sent Reports</a>
+      </div></div>
+    <div class="grp"><div class="nav-item tg"><svg class="i" viewBox="0 0 24 24"><rect x="1" y="6" width="14" height="10"/><path d="M15 10h4l3 3v3h-7M5.5 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM18.5 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>Vehicles<svg class="i car" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="sub"><a data-go="soon">All Vehicles</a><a data-go="soon">Vehicle Checks</a></div></div>
+    <div class="nav-item" data-go="soon"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-2.7 1.1V21a2 2 0 11-4 0v-.1A1.6 1.6 0 007 19.4l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.6 1.6 0 003 15H3a2 2 0 110-4h.1A1.6 1.6 0 004.6 9l-.1-.1a2 2 0 112.8-2.8l.1.1A1.6 1.6 0 009 4.6V4a2 2 0 114 0v.1a1.6 1.6 0 002.7 1.1l.1-.1a2 2 0 112.8 2.8l-.1.1A1.6 1.6 0 0019.4 9H20a2 2 0 110 4h-.1a1.6 1.6 0 00-.5 2z"/></svg>Settings</div>
+    <div class="nav-item" data-go="soon"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Logout</div>
+  </aside>
+
+  <main class="main">
+    <div class="topnav"><a data-go="dash">Dashboard</a><a data-go="soon">Timesheets</a><a data-go="report" class="on" id="tnLoads">Loads</a><a data-go="soon">Tracker</a></div>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <section id="pg-dash" class="hide">
+        <div class="pagehead"><h1><span class="arrow"></span>Dashboard</h1></div>
+        <div class="kpis" id="dashKpis"></div>
+        <div class="g2">
+          <div class="card"><h3>Today's loads by customer</h3><div id="dashCust"></div><div style="margin-top:12px"><button class="btn red" data-go="report">Open Daily Report</button></div></div>
+          <div class="card"><h3>Next scheduled reports</h3><div id="dashNext"></div><div style="margin-top:12px"><button class="btn dark" data-go="sched">View Scheduled Reports</button></div></div>
+        </div>
+      </section>
+
+      <!-- REPORT -->
+      <section id="pg-report">
+        <div class="pagehead">
+          <div><h1><span class="arrow"></span>Daily Report</h1><div class="crumb">Loads / Daily Report</div></div>
+          <button class="btn back" data-go="dash">&laquo; Back</button>
+        </div>
+        <div class="kpis" id="kpis"></div>
+
+        <div class="card">
+          <h3><svg class="i" viewBox="0 0 24 24"><path d="M22 3H2l8 9.5V19l4 2v-8.5L22 3z"/></svg>Filters</h3>
+          <label class="lbl">General Search:</label>
+          <div class="gs"><input class="inp" id="fq" placeholder="Search Docket No, Driver, Truck, Customer, Customer PO, Collection Address, Tip Location..."><button class="btn blue" id="btnSearchTop"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>Search</button></div>
+          <div class="fgrid">
+            <div><label class="lbl">Date From</label><input type="date" class="inp" id="fFrom"></div>
+            <div><label class="lbl">Date To</label><input type="date" class="inp" id="fTo"></div>
+            <div><label class="lbl">Driver</label><select class="sel" id="fDriver"></select></div>
+            <div><label class="lbl">Vehicle</label><select class="sel" id="fTruck"></select></div>
+            <div><label class="lbl">Vehicle Type</label><select class="sel" id="fVtype"></select></div>
+            <div><label class="lbl">Customer</label><select class="sel" id="fCust"></select></div>
+            <div><label class="lbl">Collection Address</label><select class="sel" id="fColl"></select></div>
+            <div><label class="lbl">Collection Type</label><select class="sel" id="fCtype"></select></div>
+            <div><label class="lbl">Tip Location</label><select class="sel" id="fTip"></select></div>
+            <div><label class="lbl">Category</label><select class="sel" id="fCat"></select></div>
+            <div><label class="lbl">Rate Status</label><select class="sel" id="fRate"><option value="">All loads</option><option value="set">Rate added</option><option value="none">No rate</option></select></div>
+            <div><label class="lbl">Invoiced</label><select class="sel" id="fInv"><option value="">All loads</option><option value="no">Not invoiced</option><option value="yes">Invoiced</option></select></div>
+          </div>
+          <div class="factions">
+            <div class="chips" id="quick">
+              <span class="chip" data-q="today">Today</span><span class="chip" data-q="yest">Yesterday</span><span class="chip" data-q="week">This Week</span><span class="chip" data-q="lastweek">Last Week</span><span class="chip" data-q="month">This Month</span>
+            </div>
+            <div style="display:flex;gap:8px"><button class="btn pill" style="border:1px solid #ccc;background:#fff" id="btnClear">Clear</button><button class="btn pill dark" id="btnSearch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>Search Report</button></div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <button class="btn pill teal" id="btnPods"><svg class="i" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="podLbl">View All Dockets (PDF)</span></button>
+          <button class="btn pill green" id="btnCsv"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Export CSV</button>
+          <button class="btn pill red" id="btnPreview"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>Generate Report PDF</button>
+          <button class="btn pill amber" id="btnSchedule"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Schedule Report</button>
+          <button class="btn pill amber2" data-go="sched">View Scheduled Reports</button>
+          <span class="sp"></span>
+          <div class="seg" id="viewSeg"><button data-v="loads" class="on">Loads</button><button data-v="customer">By Customer</button><button data-v="tip">By Tip Location</button><button data-v="driver">By Driver</button></div>
+        </div>
+
+        <div class="bulk hide" id="bulk"><span id="bulkN">0 selected</span><span style="flex:1"></span>
+          <button class="btn sm red" id="bulkRate">Add Rate to Selected</button>
+          <button class="btn sm teal" id="bulkPdf">View Selected Dockets</button>
+          <button class="btn sm green" id="bulkCsv">Export Selected CSV</button>
+          <button class="btn sm" id="bulkClear">Clear Selection</button></div>
+
+        <div class="tbl" id="tblWrap"></div>
+        <div class="foot"><span id="showing"></span><div class="pager" id="pager"></div></div>
+      </section>
+
+      <!-- SCHEDULED -->
+      <section id="pg-sched" class="hide">
+        <div class="pagehead">
+          <div><h1><span class="arrow"></span>Scheduled Load Reports</h1><div class="crumb">Loads / Scheduled Reports</div></div>
+          <div style="display:flex;gap:8px"><button class="btn amber pill" id="btnNewSched">+ Schedule New Report</button><button class="btn back" data-go="report">&laquo; Back</button></div>
+        </div>
+        <div class="tbl" id="schedWrap"></div>
+      </section>
+
+      <!-- HISTORY -->
+      <section id="pg-hist" class="hide">
+        <div class="pagehead">
+          <div><h1><span class="arrow"></span>Sent Reports</h1><div class="crumb">Loads / Sent Reports</div></div>
+          <button class="btn back" data-go="sched">&laquo; Back</button>
+        </div>
+        <div class="tbl" id="histWrap"></div>
+      </section>
+
+      <section id="pg-soon" class="hide">
+        <div class="pagehead"><h1><span class="arrow"></span><span id="soonT">Page</span></h1><button class="btn back" data-go="report">&laquo; Back</button></div>
+        <div class="card empty">This page is part of the live Cool Cat system and isn't included in this prototype. <br><br><button class="btn red" data-go="report">Go to Daily Report</button></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const TODAY = '2026-12-11';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const IC = {
+  eye:'<svg class="i" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  dl:'<svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
+  edit:'<svg class="i" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  del:'<svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
+  send:'<svg class="i" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>',
+  ok:'<svg class="i" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>',
+  pause:'<svg class="i" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+  play:'<svg class="i" viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg>',
+  euro:'<svg class="i" viewBox="0 0 24 24"><path d="M18 7a7 7 0 100 10M4 10h10M4 14h10"/></svg>',
+  box:'<svg class="i" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/></svg>',
+  w:'<svg class="i" viewBox="0 0 24 24"><path d="M6 20h12l-2-12H8L6 20zM12 8a2 2 0 100-4 2 2 0 000 4z"/></svg>',
+  warn:'<svg class="i" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0zM12 9v4M12 17h.01"/></svg>',
+  file:'<svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>'
+};
+
+/* ---------- reference data (from Cool Cat loads) ---------- */
+const DRIVERS = [
+  ['Michael Coughlan','192D30630','Artic'],['Sergiu Ionas','192D30612','Artic'],['Ruslan Antipov','261D31052','Artic'],
+  ['Cristian Radu','192D30607','Artic'],['Edgaras Indriksons','251D36490','Artic'],['John Hawe','192D30608','Artic'],
+  ['Ioan Marcel Stilpeanu','231D47858','Artic'],['Noel Power','241D3133','Artic'],['Oleg Andros','261D44528','5 Axle']
+];
+const TIPS = {
+  'Roadstone Limited (Calary)':'W0293-01',
+  'Callan Recycling Ltd Pluckerstown A27 TIP':'WFP-KE-22-0115-01',
+  'Tara Mines (Boliden) Tailings Facility, A27 Facility':'P0516-04',
+  'Roadstone Limited (Huntstown)':'W0277-04',
+  'DAY HIRE ON SITE ONLY':'DAY HIRE',
+  'Ballynagran Landfill Limited':'W0165-02',
+  'John Mallen':'N/A'
+};
+const CATS = {
+  'Soil & Stone (Clay)':'17 05 04','Article 27 Soil':'Soil A27 NBP-','Soil & Stone':'17 05 04',
+  'Concrete / Rubble':'17 01 01','CAT B 1 Soil & Stone':'17 05 04'
+};
+// customer, collection address, [ [tip, category] ... ], rate per load
+const JOBS = [
+  ['COD Plant & Civil Eng','COD Cherrywood',[['Roadstone Limited (Calary)','Soil & Stone (Clay)']],185],
+  ['Rossmore Civils Ltd','Rossmore (Diageo) Newbridge, Co Kildare A27 N-BP 3048',[['Callan Recycling Ltd Pluckerstown A27 TIP','Article 27 Soil'],['DAY HIRE ON SITE ONLY','Concrete / Rubble']],165],
+  ['Rossmore Civils Ltd','Rossmore, Benettstown 101 A27 NBP-1918',[['Tara Mines (Boliden) Tailings Facility, A27 Facility','Article 27 Soil']],210],
+  ['Harte Civil Engineering Ltd','Harte Civil Eng ltd, Hartfield Place, Whitehall',[['Roadstone Limited (Huntstown)','Soil & Stone']],175],
+  ['Rossmore Civils Ltd','Rosmore, Shelton CatB',[['Ballynagran Landfill Limited','CAT B 1 Soil & Stone']],230],
+  ['Tom Cowman Plant Hire Ltd','Tom Cowman, Milltown, Dundrum',[['Roadstone Limited (Calary)','Soil & Stone (Clay)']],190],
+  ['Rossmore Civils Ltd','Rossmore D10 Clondalkin',[['John Mallen','Concrete / Rubble']],140]
+];
+const COLL_TYPES = ['Site Collection','Quarry Collection'];
+
+/* ---------- seeded load generator ---------- */
+let seed = 42; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+const pick = a => a[Math.floor(rnd()*a.length)];
+function workdays(){
+  const out=[]; const d=new Date('2026-11-17T12:00:00');
+  while (d.toISOString().slice(0,10) <= TODAY){ const w=d.getDay(); if(w>0&&w<6) out.push(d.toISOString().slice(0,10)); d.setDate(d.getDate()+1); }
+  return out;
+}
+function buildLoads(){
+  const L=[]; let dk=82000;
+  // exact rows from the screenshot (today)
+  const fixed = [
+    ['11:23:44','D88267',0,0,0,'46.09',false],['11:17:40','D36245',1,1,0,'',true],['11:16:46','D33559',2,2,0,'',true],
+    ['11:15:43','D31726',3,3,0,'',true],['11:15:43','D85111',4,1,1,'',true],['11:08:42','D85911_50',5,4,0,'',true],
+    ['11:07:50','D85234',6,5,0,'',true],['11:07:50','D85911',5,4,0,'',true],['11:02:21','D86190_55',7,1,0,'',true],
+    ['10:59:53','D82419',8,6,0,'25',true]
+  ];
+  fixed.forEach(([t,no,di,ji,ti,w,full])=>{
+    const [dr,tr,vt]=DRIVERS[di]; const [cu,co,tips,rate]=JOBS[ji]; const [tip,cat]=tips[ti];
+    L.push(mk(TODAY,t,no,dr,tr,vt,cu,co,'Site Collection',tip,cat,w||(18+rnd()*14).toFixed(2),full,ji===0?null:(rnd()<.5?rate:null),false,ji===1?'PO-'+(4400+ji):''));
+  });
+  // history
+  workdays().forEach(day=>{
+    if(day===TODAY){ // a few earlier today
+      for(let i=0;i<8;i++) L.push(rand(day,7+Math.floor(i/2),dk++));
+      return;
+    }
+    const n = 12 + Math.floor(rnd()*8);
+    for(let i=0;i<n;i++) L.push(rand(day,7+Math.floor(i*10/n),dk++));
+  });
+  L.sort((a,b)=> (b.date+b.time).localeCompare(a.date+a.time));
+  return L;
+  function rand(day,hr,n){
+    const [dr,tr,vt]=pick(DRIVERS); const ji=Math.floor(rnd()*JOBS.length); const [cu,co,tips,rate]=JOBS[ji]; const [tip,cat]=pick(tips);
+    const t=String(hr).padStart(2,'0')+':'+String(Math.floor(rnd()*60)).padStart(2,'0')+':'+String(Math.floor(rnd()*60)).padStart(2,'0');
+    const old = day < '2026-12-01';
+    const hasRate = old ? rnd()<.95 : rnd()<.6;
+    return mk(day,t,'D'+n,dr,tr,vt,cu,co,rnd()<.9?'Site Collection':'Quarry Collection',tip,cat,(16+rnd()*16).toFixed(2),rnd()<.92,hasRate?rate:null,old&&hasRate&&rnd()<.9,rnd()<.4?'PO-'+(4400+Math.floor(rnd()*80)):'');
+  }
+  function mk(date,time,docket,driver,truck,vtype,customer,coll,ctype,tip,cat,weight,full,rate,invoiced,po){
+    return {id:docket+'-'+date,date,time,docket,driver,truck,vtype,customer,coll,ctype,tip,permit:TIPS[tip],cat,ewc:CATS[cat],weight:parseFloat(weight)||0,full,rate,invoiced,po};
+  }
+}
+
+/* ---------- state ---------- */
+const KEY='coolcat-daily-reporting-v1';
+const defaultState = () => ({
+  rates:{}, invoiced:{},
+  schedules:[
+    {id:1,name:'Daily Report — All Loads',customer:'',coll:'',tip:'',freq:'Daily',first:'2026-11-24',time:'07:00',period:'rolling',num:1,unit:'Days',format:'PDF',cols:'full',onlyIf:true,active:true,recips:['office@coolcatplant.ie','accounts@coolcatplant.ie']},
+    {id:2,name:'Rossmore Civils — Daily Loads',customer:'Rossmore Civils Ltd',coll:'',tip:'',freq:'Daily',first:'2026-11-20',time:'08:00',period:'rolling',num:1,unit:'Days',format:'CSV',cols:'full',onlyIf:true,active:true,recips:['accounts@rossmorecivils.ie','site@rossmorecivils.ie','office@coolcatplant.ie']},
+    {id:3,name:'Callan A27 Tip — Weekly',customer:'',coll:'',tip:'Callan Recycling Ltd Pluckerstown A27 TIP',freq:'Weekly',first:'2026-11-30',time:'08:00',period:'week',num:1,unit:'Weeks',format:'HTML & PDF',cols:'full',onlyIf:false,active:true,recips:['compliance@coolcatplant.ie','office@coolcatplant.ie']},
+    {id:4,name:'Tom Cowman Milltown — Weekly',customer:'Tom Cowman Plant Hire Ltd',coll:'Tom Cowman, Milltown, Dundrum',tip:'',freq:'Weekly',first:'2026-12-01',time:'07:30',period:'rolling',num:7,unit:'Days',format:'PDF',cols:'customer',onlyIf:true,active:true,recips:['accounts@tomcowman.ie']},
+    {id:5,name:'Missing Rates — Office',customer:'',coll:'',tip:'',freq:'Daily',first:'2026-12-02',time:'17:00',period:'same',num:1,unit:'Days',format:'HTML',cols:'full',onlyIf:true,active:false,rateOnly:'none',recips:['office@coolcatplant.ie']}
+  ],
+  history:[], nextId:6
+});
+let S; try{ S=JSON.parse(localStorage.getItem(KEY)) }catch(e){} if(!S||!S.schedules) S=defaultState();
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const LOADS = buildLoads();
+LOADS.forEach(l=>{ if(S.rates[l.id]!==undefined) l.rate=S.rates[l.id]; if(S.invoiced[l.id]) l.invoiced=true; });
+if(!S.history.length){
+  // seed sent history
+  const days=workdays().filter(d=>d<TODAY).slice(-6);
+  days.forEach(d=>{ S.history.unshift({at:d+' 07:00',sid:1,name:'Daily Report — All Loads',format:'PDF',recips:2,loads:LOADS.filter(l=>l.date===prevDay(d)).length,status:'Delivered'});
+    S.history.unshift({at:d+' 08:00',sid:2,name:'Rossmore Civils — Daily Loads',format:'CSV',recips:3,loads:LOADS.filter(l=>l.date===prevDay(d)&&l.customer==='Rossmore Civils Ltd').length,status:'Delivered'}); });
+  S.history.sort((a,b)=>b.at.localeCompare(a.at)); save();
+}
+function nextWork(d){ const x=new Date(d+'T12:00:00'); do{x.setDate(x.getDate()+1)}while(x.getDay()===0||x.getDay()===6); return x.toISOString().slice(0,10); }
+function prevDay(d){ const x=new Date(d+'T12:00:00'); do{x.setDate(x.getDate()-1)}while(x.getDay()===0||x.getDay()===6); return x.toISOString().slice(0,10); }
+
+/* ---------- helpers ---------- */
+const fmtD = d => d.split('-').reverse().join('-');
+const longD = d => new Date(d+'T12:00:00').toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const eur = n => '€'+n.toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const uniq = (k) => [...new Set(LOADS.map(l=>l[k]))].sort();
+function toast(msg){ const t=$('#toast'); t.innerHTML=IC.ok+esc(msg); t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2400); }
+function openModal(html,cls=''){ $('#modal').className='modal '+cls; $('#modal').innerHTML=html; $('#ov').classList.add('show'); }
+function closeModal(){ $('#ov').classList.remove('show'); }
+$('#ov').addEventListener('click',e=>{ if(e.target.id==='ov') closeModal(); });
+function addDays(d,n){ const x=new Date(d+'T12:00:00'); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); }
+function weekStart(d){ const x=new Date(d+'T12:00:00'); const w=(x.getDay()+6)%7; x.setDate(x.getDate()-w); return x.toISOString().slice(0,10); }
+
+/* ---------- navigation ---------- */
+let page='report';
+function go(p,label){
+  page=p; ['dash','report','sched','hist','soon'].forEach(x=>$('#pg-'+x).classList.toggle('hide',x!==p));
+  document.querySelectorAll('.sub a').forEach(a=>a.classList.toggle('on',a.dataset.go===p && p!=='soon'));
+  document.querySelectorAll('.topnav a').forEach(a=>a.classList.remove('on'));
+  (p==='dash'?document.querySelector('.topnav a[data-go="dash"]'):$('#tnLoads')).classList.add('on');
+  if(p==='soon') $('#soonT').textContent=label||'Page';
+  if(p==='dash') renderDash(); if(p==='report') renderReport(); if(p==='sched') renderSched(); if(p==='hist') renderHist();
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g){ e.preventDefault(); go(g.dataset.go,g.textContent.trim()); return; }
+  const tg=e.target.closest('.tg'); if(tg){ tg.parentElement.classList.toggle('open'); }
+});
+
+/* ---------- filters ---------- */
+function fillSel(id,label,vals){ $(id).innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join(''); }
+fillSel('#fDriver','All drivers',uniq('driver')); fillSel('#fTruck','All vehicles',uniq('truck')); fillSel('#fVtype','All types',uniq('vtype'));
+fillSel('#fCust','All customers',uniq('customer')); fillSel('#fColl','All collection addresses',uniq('coll')); fillSel('#fCtype','All types',COLL_TYPES);
+fillSel('#fTip','All tip locations',uniq('tip')); fillSel('#fCat','All categories',uniq('cat'));
+$('#fFrom').value=TODAY; $('#fTo').value=TODAY;
+let F={}; let view='loads'; let pg=1; const PER=15; const sel=new Set();
+function readF(){
+  F={q:$('#fq').value.trim().toLowerCase(),from:$('#fFrom').value,to:$('#fTo').value,driver:$('#fDriver').value,truck:$('#fTruck').value,vtype:$('#fVtype').value,
+     customer:$('#fCust').value,coll:$('#fColl').value,ctype:$('#fCtype').value,tip:$('#fTip').value,cat:$('#fCat').value,rate:$('#fRate').value,inv:$('#fInv').value};
+}
+function filtered(f=F){
+  return LOADS.filter(l=>{
+    if(f.from&&l.date<f.from) return false; if(f.to&&l.date>f.to) return false;
+    for(const k of ['driver','truck','vtype','customer','coll','ctype','tip','cat']) if(f[k]&&l[k]!==f[k]) return false;
+    if(f.rate==='set'&&l.rate==null) return false; if(f.rate==='none'&&l.rate!=null) return false;
+    if(f.inv==='yes'&&!l.invoiced) return false; if(f.inv==='no'&&l.invoiced) return false;
+    if(f.q){ const s=[l.docket,l.driver,l.truck,l.customer,l.po,l.coll,l.tip,l.permit].join(' ').toLowerCase(); if(!s.includes(f.q)) return false; }
+    return true;
+  });
+}
+function doSearch(){ readF(); pg=1; sel.clear(); renderReport(); }
+$('#btnSearch').onclick=()=>{ doSearch(); toast('Report updated — '+filtered().length+' loads'); };
+$('#btnSearchTop').onclick=$('#btnSearch').onclick;
+$('#fq').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#btnSearch').click(); });
+$('#btnClear').onclick=()=>{ document.querySelectorAll('.fgrid select').forEach(s=>s.value=''); $('#fq').value=''; $('#fFrom').value=''; $('#fTo').value=''; document.querySelectorAll('#quick .chip').forEach(c=>c.classList.remove('on')); doSearch(); toast('Filters cleared'); };
+document.querySelectorAll('#quick .chip').forEach(c=>c.onclick=()=>{
+  document.querySelectorAll('#quick .chip').forEach(x=>x.classList.remove('on')); c.classList.add('on');
+  const q=c.dataset.q; let a=TODAY,b=TODAY;
+  if(q==='yest'){a=b=prevDay(TODAY)} if(q==='week'){a=weekStart(TODAY)} if(q==='lastweek'){a=addDays(weekStart(TODAY),-7);b=addDays(a,4)} if(q==='month'){a=TODAY.slice(0,8)+'01'}
+  $('#fFrom').value=a; $('#fTo').value=b; doSearch();
+});
+document.querySelectorAll('#viewSeg button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#viewSeg button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); view=b.dataset.v; pg=1; renderReport(); });
+
+/* ---------- KPIs ---------- */
+function stats(rows){
+  const t=rows.reduce((s,l)=>s+l.weight,0); const rated=rows.filter(l=>l.rate!=null); const val=rated.reduce((s,l)=>s+l.rate,0);
+  return {n:rows.length,t,val,rated:rated.length,missing:rows.length-rated.length,inv:rows.filter(l=>l.invoiced).length,notInv:rows.filter(l=>!l.invoiced).length,trucks:new Set(rows.map(l=>l.truck)).size};
+}
+function kpiHtml(s){
+  return `<div class="kpi"><h5>${IC.box}Total Loads</h5><div class="v">${s.n}</div><div class="s">${s.trucks} trucks on the road</div></div>
+  <div class="kpi"><h5>${IC.w}Total Tonnage</h5><div class="v">${s.t.toLocaleString('en-IE',{maximumFractionDigits:2})} t</div><div class="s">Weight</div></div>
+  <div class="kpi"><h5>${IC.euro}Total Value</h5><div class="v">${eur(s.val)}</div><div class="s g">Rates applied: ${s.rated}</div></div>
+  <div class="kpi warn"><h5 style="color:var(--red)">${IC.warn}Missing Rates</h5><div class="v">${s.missing}</div><div class="s r">Loads need rates added</div></div>
+  <div class="kpi"><h5>${IC.file}Not Invoiced</h5><div class="v">${s.notInv}</div><div class="s">${s.inv} invoiced</div></div>`;
+}
+
+/* ---------- report table ---------- */
+function renderReport(){
+  if(!F.from&&F.from!=='') readF();
+  const rows=filtered(); $('#kpis').innerHTML=kpiHtml(stats(rows));
+  $('#podLbl').textContent=`View All ${rows.length} Dockets (PDF)`;
+  $('#bulk').classList.toggle('hide',!sel.size||view!=='loads'); $('#bulkN').textContent=sel.size+' selected';
+  if(view!=='loads'){ renderGroup(rows); return; }
+  const pages=Math.max(1,Math.ceil(rows.length/PER)); if(pg>pages) pg=pages;
+  const slice=rows.slice((pg-1)*PER,pg*PER);
+  const allOn = slice.length && slice.every(l=>sel.has(l.id));
+  $('#tblWrap').innerHTML = `<table><thead><tr>
+    <th style="width:24px"><input type="checkbox" id="selAll" ${allOn?'checked':''}></th><th>Date / Time</th><th>Docket No</th><th>Driver</th><th>Truck</th><th>Customer / PO</th>
+    <th>Collection Address</th><th>Tip Location</th><th>Facility Permit</th><th>Category / Type</th><th>Weight (T)</th><th>Full Load</th><th>Cus. Rate</th><th>Invoiced</th><th style="width:96px">Action</th></tr></thead><tbody>
+    ${slice.map(l=>`<tr>
+      <td><input type="checkbox" class="rs" data-id="${l.id}" ${sel.has(l.id)?'checked':''}></td>
+      <td style="white-space:nowrap">${fmtD(l.date)}<div class="muted">${l.time}</div></td>
+      <td><b>${l.docket}</b></td>
+      <td>${esc(l.driver)}</td>
+      <td><span class="reg">${l.truck}</span><div class="muted">${l.vtype}</div></td>
+      <td>${esc(l.customer)}${l.po?`<div class="muted">${l.po}</div>`:''}</td>
+      <td>${esc(l.coll)}<div class="muted">${l.ctype}</div></td>
+      <td>${esc(l.tip)}</td>
+      <td>${l.permit}</td>
+      <td>${esc(l.cat)}<div class="muted">${l.ewc}</div></td>
+      <td>${l.weight?l.weight.toFixed(2):'—'}</td>
+      <td>${l.full?'<span class="tag g">Yes</span>':'<span class="tag a">No</span>'}</td>
+      <td>${l.rate!=null?`<b>${eur(l.rate)}</b>`:'<span class="norate">No Rate</span>'}</td>
+      <td>${l.invoiced?'<span class="tag b">Invoiced</span>':'<span class="tag">Not Invoiced</span>'}</td>
+      <td><div class="acts">
+        <button class="btn sm out-blue" data-view="${l.id}">${IC.eye}View Docket</button>
+        <button class="btn sm ${l.rate!=null?'':'red'}" data-rate="${l.id}">${l.rate!=null?'Update Rate':'Add Rate'}</button>
+        ${l.invoiced?'':`<button class="btn sm out-green" data-inv="${l.id}">Invoice</button>`}
+      </div></td></tr>`).join('') || `<tr><td colspan="15" class="empty">No loads match these filters</td></tr>`}
+    </tbody></table>`;
+  $('#showing').textContent = rows.length?`Showing ${(pg-1)*PER+1} to ${Math.min(pg*PER,rows.length)} of ${rows.length} loads`:'';
+  renderPager(pages);
+  $('#selAll')&&($('#selAll').onchange=e=>{ slice.forEach(l=>e.target.checked?sel.add(l.id):sel.delete(l.id)); renderReport(); });
+  document.querySelectorAll('.rs').forEach(c=>c.onchange=()=>{ c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id); $('#bulk').classList.toggle('hide',!sel.size); $('#bulkN').textContent=sel.size+' selected'; });
+  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showDockets([byId(b.dataset.view)]));
+  document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>rateModal([byId(b.dataset.rate)]));
+  document.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>{ const l=byId(b.dataset.inv); if(l.rate==null){ toast('Add a rate before invoicing '+l.docket); rateModal([l]); return; } l.invoiced=true; S.invoiced[l.id]=1; save(); renderReport(); toast(l.docket+' marked as invoiced'); });
+}
+function renderPager(pages){
+  const btns=[]; btns.push(`<button data-p="${Math.max(1,pg-1)}">Previous</button>`);
+  for(let i=1;i<=pages;i++){ if(i===1||i===pages||Math.abs(i-pg)<=1) btns.push(`<button data-p="${i}" class="${i===pg?'on':''}">${i}</button>`); else if(Math.abs(i-pg)===2) btns.push('<button disabled>…</button>'); }
+  btns.push(`<button data-p="${Math.min(pages,pg+1)}">Next</button>`);
+  $('#pager').innerHTML=btns.join(''); document.querySelectorAll('#pager [data-p]').forEach(b=>b.onclick=()=>{ pg=+b.dataset.p; renderReport(); });
+}
+const byId=id=>LOADS.find(l=>l.id===id);
+function groupRows(rows,key){
+  const m={}; rows.forEach(l=>{ const k=l[key]; (m[k]=m[k]||[]).push(l); });
+  return Object.entries(m).map(([k,ls])=>({k,ls,s:stats(ls)})).sort((a,b)=>b.s.n-a.s.n);
+}
+function renderGroup(rows){
+  const key={customer:'customer',tip:'tip',driver:'driver'}[view]; const label={customer:'Customer',tip:'Tip Location',driver:'Driver'}[view];
+  const G=groupRows(rows,key); const T=stats(rows);
+  $('#tblWrap').innerHTML=`<table class=""><thead><tr><th>${label}</th>${view==='tip'?'<th>Facility Permit</th>':''}<th>Loads</th><th>Tonnage (T)</th><th>Rated Loads</th><th>Missing Rates</th><th>Value</th><th>Not Invoiced</th><th style="width:120px">Action</th></tr></thead><tbody>
+    ${G.map(g=>`<tr><td><b>${esc(g.k)}</b></td>${view==='tip'?`<td>${TIPS[g.k]}</td>`:''}<td>${g.s.n}</td><td>${g.s.t.toFixed(2)}</td><td>${g.s.rated}</td>
+      <td>${g.s.missing?`<span class="norate">${g.s.missing}</span>`:'<span class="tag g">0</span>'}</td><td><b>${eur(g.s.val)}</b></td><td>${g.s.notInv}</td>
+      <td><div class="acts"><button class="btn sm out-blue" data-drill="${esc(g.k)}">${IC.eye}View Loads</button><button class="btn sm amber" data-sch="${esc(g.k)}">Schedule Report</button></div></td></tr>`).join('')}
+    <tr class="tot"><td>Total</td>${view==='tip'?'<td></td>':''}<td>${T.n}</td><td>${T.t.toFixed(2)}</td><td>${T.rated}</td><td>${T.missing}</td><td>${eur(T.val)}</td><td>${T.notInv}</td><td></td></tr>
+    </tbody></table>`;
+  $('#showing').textContent=`${G.length} ${label.toLowerCase()}s · ${T.n} loads`; $('#pager').innerHTML='';
+  document.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>{ const sid={customer:'#fCust',tip:'#fTip',driver:'#fDriver'}[view]; $(sid).value=b.dataset.drill; document.querySelector('#viewSeg [data-v="loads"]').click(); doSearch(); });
+  document.querySelectorAll('[data-sch]').forEach(b=>b.onclick=()=>{ const pre={}; pre[{customer:'customer',tip:'tip',driver:'customer'}[view]]= view==='driver'?'':b.dataset.sch; pre.name=b.dataset.sch+' — Daily Loads'; scheduleModal(null,pre); });
+}
+
+/* ---------- bulk ---------- */
+$('#bulkClear').onclick=()=>{ sel.clear(); renderReport(); };
+$('#bulkRate').onclick=()=>rateModal([...sel].map(byId));
+$('#bulkPdf').onclick=()=>showDockets([...sel].map(byId));
+$('#bulkCsv').onclick=()=>exportCsv([...sel].map(byId),'cool-cat-selected-loads.csv');
+
+/* ---------- rate modal ---------- */
+function rateModal(ls){
+  const one=ls.length===1?ls[0]:null;
+  openModal(`<div class="mh"><h2>${one?(one.rate!=null?'Update Rate':'Add Rate')+' — '+one.docket:'Add Rate to '+ls.length+' Loads'}</h2><button class="x" onclick="closeModal()">&times;</button></div>
+  <div class="mb">${one?`<div class="box" style="font-size:11px;line-height:1.7"><b>${esc(one.customer)}</b><br>${esc(one.coll)} → ${esc(one.tip)}<br>${esc(one.cat)} · ${one.weight?one.weight.toFixed(2)+' t':''} · ${fmtD(one.date)}</div>`:''}
+    <div class="g2"><div><label class="lbl">Rate Type</label><select class="sel" id="rType"><option>Per Load</option><option>Per Tonne</option></select></div>
+    <div><label class="lbl">Rate (€)</label><input class="inp" id="rVal" type="number" step="0.01" value="${one&&one.rate!=null?one.rate:''}" placeholder="0.00"></div></div>
+    <label class="chk" style="margin-top:12px"><input type="checkbox" id="rAll" checked>Apply to all loads with the same customer, collection address and tip location that have no rate</label></div>
+  <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn red" id="rSave">Save Rate</button></div>`,'sm');
+  $('#rVal').focus();
+  $('#rSave').onclick=()=>{
+    let v=parseFloat($('#rVal').value); if(!(v>0)){ toast('Enter a rate'); return; }
+    let targets=[...ls];
+    if($('#rAll').checked){ ls.forEach(l=>LOADS.forEach(x=>{ if(x.rate==null&&x.customer===l.customer&&x.coll===l.coll&&x.tip===l.tip&&!targets.includes(x)) targets.push(x); })); }
+    targets.forEach(l=>{ const r=$('#rType').value==='Per Tonne'&&l.weight?+(v*l.weight).toFixed(2):v; l.rate=r; S.rates[l.id]=r; });
+    save(); closeModal(); sel.clear(); renderReport(); toast(`Rate saved on ${targets.length} load${targets.length>1?'s':''}`);
+  };
+}
+
+/* ---------- dockets ---------- */
+function docketPaper(l){
+  return `<div class="paper"><div class="ph"><div class="lg"><b>Cool <span>Cat</span></b><small>Plant Services Limited</small></div>
+    <div class="meta"><b style="font-size:14px;color:var(--red)">DOCKET ${l.docket}</b><br>${longD(l.date)} at ${l.time}<br>${l.ctype}</div></div>
+    <div class="dk-grid">
+      <div><small>Customer</small><b>${esc(l.customer)}</b></div><div><small>Customer PO</small><b>${l.po||'—'}</b></div>
+      <div><small>Collection Address</small><b>${esc(l.coll)}</b></div><div><small>Tip Location</small><b>${esc(l.tip)}</b></div>
+      <div><small>Driver</small><b>${esc(l.driver)}</b></div><div><small>Truck / Vehicle Type</small><b>${l.truck} · ${l.vtype}</b></div>
+      <div><small>Category</small><b>${esc(l.cat)}</b></div><div><small>EWC / Type</small><b>${l.ewc}</b></div>
+      <div><small>Facility Permit Number</small><b>${l.permit}</b></div><div><small>Weight (Tonne) / Full Load</small><b>${l.weight?l.weight.toFixed(2):'—'} · ${l.full?'Full Load':'Part Load'}</b></div>
+    </div>
+    <div class="g2" style="margin-top:14px"><div><div class="lbl">Driver Signature</div><div class="sig">${esc(l.driver.split(' ')[0])}</div></div><div><div class="lbl">Site Signature</div><div class="sig">${esc(l.customer.split(' ')[0])}</div></div></div></div>`;
+}
+function showDockets(ls){
+  if(!ls.length){ toast('No loads to show'); return; }
+  const shown=ls.slice(0,25);
+  openModal(`<div class="mh"><h2>${ls.length===1?'Docket '+ls[0].docket:ls.length+' Dockets'}</h2><button class="x" onclick="closeModal()">&times;</button></div>
+    <div class="mb" style="background:#eceef1">${shown.map(docketPaper).join('')}${ls.length>25?`<div class="empty">+ ${ls.length-25} more dockets in the downloaded PDF</div>`:''}</div>
+    <div class="mf"><button class="btn" onclick="closeModal()">Close</button><button class="btn red" onclick="closeModal();toast('Downloading ${ls.length} docket${ls.length>1?'s':''} as PDF')">${IC.dl}Download PDF</button></div>`,'wide');
+}
+$('#btnPods').onclick=()=>showDockets(filtered());
+
+/* ---------- CSV ---------- */
+function exportCsv(rows,name){
+  const H=['Date','Time','Docket No','Driver','Truck','Vehicle Type','Customer','Customer PO','Collection Address','Collection Type','Tip Location','Facility Permit Number','Category','Type','Weight (Tonne)','Full Load','Cus. Rate','Invoiced'];
+  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const csv=[H.join(',')].concat(rows.map(l=>[fmtD(l.date),l.time,l.docket,l.driver,l.truck,l.vtype,l.customer,l.po,l.coll,l.ctype,l.tip,l.permit,l.cat,l.ewc,l.weight||'',l.full?'Yes':'No',l.rate??'',l.invoiced?'Yes':'No'].map(q).join(','))).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=name; a.click();
+  toast(`Exported ${rows.length} loads to CSV`);
+}
+$('#btnCsv').onclick=()=>exportCsv(filtered(),`cool-cat-loads-${F.from||'all'}-${F.to||'all'}.csv`);
+
+/* ---------- report document ---------- */
+function reportPaper(title,rows,range,opts={}){
+  const s=stats(rows); const byC=groupRows(rows,'customer'); const byT=groupRows(rows,'tip');
+  const showRates = opts.cols!=='customer';
+  return `<div class="paper"><div class="ph"><div class="lg"><b>Cool <span>Cat</span></b><small>Plant Services Limited</small></div>
+    <div class="meta"><b style="font-size:13px">${esc(title)}</b><br>Period: ${range}<br>${opts.run?'Sent':'Generated'} ${longD(opts.run||TODAY)} ${opts.time||''}</div></div>
+    <div class="sumrow"><div><small>Total Loads</small><b>${s.n}</b></div><div><small>Total Tonnage</small><b>${s.t.toFixed(2)} t</b></div>
+    ${showRates?`<div><small>Total Value</small><b>${eur(s.val)}</b></div><div><small>Missing Rates</small><b style="color:var(--red)">${s.missing}</b></div>`:`<div><small>Trucks</small><b>${s.trucks}</b></div><div><small>Tip Locations</small><b>${byT.length}</b></div>`}</div>
+    ${rows.length?`
+    <h4>Summary by Customer</h4><table><thead><tr><th>Customer</th><th>Loads</th><th>Tonnage</th>${showRates?'<th>Value</th>':''}</tr></thead><tbody>${byC.map(g=>`<tr><td>${esc(g.k)}</td><td>${g.s.n}</td><td>${g.s.t.toFixed(2)}</td>${showRates?`<td>${eur(g.s.val)}</td>`:''}</tr>`).join('')}</tbody></table>
+    <h4>Summary by Tip Location</h4><table><thead><tr><th>Tip Location</th><th>Facility Permit</th><th>Loads</th><th>Tonnage</th></tr></thead><tbody>${byT.map(g=>`<tr><td>${esc(g.k)}</td><td>${TIPS[g.k]}</td><td>${g.s.n}</td><td>${g.s.t.toFixed(2)}</td></tr>`).join('')}</tbody></table>
+    <h4>Loads</h4><table><thead><tr><th>Date</th><th>Time</th><th>Docket</th><th>Driver</th><th>Truck</th><th>Customer</th><th>Collection Address</th><th>Tip Location</th><th>Category</th><th>Type</th><th>Weight</th>${showRates?'<th>Rate</th>':''}</tr></thead>
+    <tbody>${rows.slice(0,60).map(l=>`<tr><td>${fmtD(l.date)}</td><td>${l.time.slice(0,5)}</td><td>${l.docket}</td><td>${esc(l.driver)}</td><td>${l.truck}</td><td>${esc(l.customer)}</td><td>${esc(l.coll)}</td><td>${esc(l.tip)}</td><td>${esc(l.cat)}</td><td>${l.ewc}</td><td>${l.weight?l.weight.toFixed(2):'—'}</td>${showRates?`<td>${l.rate!=null?eur(l.rate):'<span class="norate">No Rate</span>'}</td>`:''}</tr>`).join('')}</tbody></table>
+    ${rows.length>60?`<p style="color:#666">+ ${rows.length-60} more loads in the full report</p>`:''}`
+    :'<div class="empty">No loads in this period</div>'}
+  </div>`;
+}
+$('#btnPreview').onclick=()=>{
+  const rows=filtered(); const range=(F.from?fmtD(F.from):'Start')+' to '+(F.to?fmtD(F.to):'Today');
+  openModal(`<div class="mh"><h2>Load Report</h2><button class="x" onclick="closeModal()">&times;</button></div>
+    <div class="mb" style="background:#eceef1">${reportPaper('Load Report',rows,range)}</div>
+    <div class="mf"><button class="btn" onclick="closeModal()">Close</button><button class="btn green" id="pvCsv">${IC.dl}Export CSV</button><button class="btn red" onclick="closeModal();toast('Downloading report PDF')">${IC.dl}Download PDF</button></div>`,'wide');
+  $('#pvCsv').onclick=()=>exportCsv(rows,'cool-cat-load-report.csv');
+};
+
+/* ---------- schedules ---------- */
+function periodText(s){
+  if(s.period==='same') return 'Same day up to '+s.time;
+  if(s.period==='week') return s.freq==='Monthly'?'Previous calendar month':'Previous working week';
+  if(s.unit==='Days') return s.num==1?'Previous working day':`Last ${s.num} working days`;
+  return `Last ${s.num} ${s.num==1?s.unit.replace(/s$/,''):s.unit}`;
+}
+function nextRun(s){
+  let d=s.first>TODAY?s.first:TODAY; const nowT='11:30';
+  const step = s.freq==='Daily'?1:s.freq==='Weekly'?7:30;
+  if(d===TODAY && s.time<=nowT) d=addDays(d,1);
+  if(s.freq!=='Daily'){ let x=s.first; while(x<d) x=addDays(x,step); d=x; }
+  else { const w=new Date(d+'T12:00:00').getDay(); if(w===6) d=addDays(d,2); if(w===0) d=addDays(d,1); }
+  return d;
+}
+function rangeFor(s,runDate){
+  if(s.period==='same') return [runDate,runDate];
+  if(s.period==='week'){ if(s.freq==='Monthly'){ const m=new Date(runDate+'T12:00:00'); m.setDate(0); const e=m.toISOString().slice(0,10); return [e.slice(0,8)+'01',e]; } const a=addDays(weekStart(runDate),-7); return [a,addDays(a,4)]; }
+  const end=prevDay(runDate);
+  if(s.unit==='Days'){ let a=end; for(let i=1;i<s.num;i++) a=prevDay(a); return [a,end]; }
+  const mult={Weeks:7,Months:30}[s.unit]; return [addDays(end,-(s.num*mult-1)),end];
+}
+function rowsFor(s,runDate){
+  const [a,b]=rangeFor(s,runDate);
+  return filtered({from:a,to:b,customer:s.customer,coll:s.coll,tip:s.tip,rate:s.rateOnly||''});
+}
+const fmtTag = f => `<span class="tag ${f==='CSV'?'g':f==='PDF'?'r':f==='HTML'?'t':'b'}">${f}</span>`;
+function renderSched(){
+  $('#schedWrap').innerHTML=`<table class="dk"><thead><tr><th style="width:26px">#</th><th style="width:18%">Report Name</th><th>Loads Included</th><th>Frequency</th><th>Period Covered</th><th>Next Delivery</th><th>Format</th><th>Recipients</th><th>Status</th><th style="width:128px">Actions</th></tr></thead><tbody>
+  ${S.schedules.map((s,i)=>`<tr>
+    <td>${i+1}</td><td><b>${esc(s.name)}</b></td>
+    <td style="font-size:10.5px;line-height:1.6"><span class="muted">Customer:</span> ${s.customer?`<b>${esc(s.customer)}</b>`:'All'}<br><span class="muted">Collection:</span> ${s.coll?`<b>${esc(s.coll)}</b>`:'All'}<br><span class="muted">Tip Location:</span> ${s.tip?`<b>${esc(s.tip)}</b>`:'All'}${s.rateOnly==='none'?'<br><span class="norate">No-rate loads only</span>':''}</td>
+    <td><span class="tag ${s.freq==='Daily'?'t':'b'}">${s.freq}</span></td>
+    <td>${periodText(s)}</td>
+    <td style="white-space:nowrap">${s.active?`<b>${fmtD(nextRun(s))}</b> ${s.time}`:'<span class="muted">Paused</span>'}<div class="muted">First: ${fmtD(s.first)}</div></td>
+    <td>${fmtTag(s.format)}</td>
+    <td>${s.recips.length} Recipient(s)</td>
+    <td>${s.active?'<span class="tag g">Active</span>':'<span class="tag a">Paused</span>'}</td>
+    <td><div class="acts">
+      <button class="btn sm out-blue" data-pv="${s.id}">${IC.eye}Preview Report</button>
+      <button class="btn sm out-green" data-send="${s.id}">${IC.send}Send Now</button>
+      <button class="btn sm" data-ed="${s.id}">${IC.edit}Edit</button>
+      <button class="btn sm" data-tog="${s.id}">${s.active?IC.pause+'Pause':IC.play+'Resume'}</button>
+      <button class="btn sm out-red" data-del="${s.id}">${IC.del}Delete</button>
+    </div></td></tr>`).join('')||'<tr><td colspan="10" class="empty">No scheduled reports yet</td></tr>'}
+  </tbody></table>`;
+  const sid=id=>S.schedules.find(s=>s.id==id);
+  document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>previewSched(sid(b.dataset.pv)));
+  document.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>sendNow(sid(b.dataset.send)));
+  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>scheduleModal(sid(b.dataset.ed)));
+  document.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{ const s=sid(b.dataset.tog); s.active=!s.active; save(); renderSched(); toast(s.name+(s.active?' resumed':' paused')); });
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ const s=sid(b.dataset.del);
+    openModal(`<div class="mh"><h2>Delete Scheduled Report</h2><button class="x" onclick="closeModal()">&times;</button></div><div class="mb">Delete <b>${esc(s.name)}</b>? Recipients will stop receiving this report.</div>
+    <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn red" id="delOk">Delete Report</button></div>`,'sm');
+    $('#delOk').onclick=()=>{ S.schedules=S.schedules.filter(x=>x!==s); save(); closeModal(); renderSched(); toast('Scheduled report deleted'); }; });
+}
+function emailHead(s,runDate,n){
+  const [a,b]=rangeFor(s,runDate);
+  return `<div class="email"><b>From:</b> reports@coolcatplant.ie<br><b>To:</b> ${s.recips.map(esc).join(', ')}<br><b>Subject:</b> ${esc(s.name)} — ${a===b?fmtD(a):fmtD(a)+' to '+fmtD(b)}<br><b>Attached:</b> ${s.format.includes('PDF')?`${esc(s.name)}.pdf `:''}${s.format==='CSV'?`${esc(s.name)}.csv`:''}${s.format==='HTML'?'Report shown in email body':''} · ${n} loads</div>`;
+}
+function previewSched(s){
+  const run=nextRun(s); const rows=rowsFor(s,run); const [a,b]=rangeFor(s,run);
+  openModal(`<div class="mh"><h2>Preview — ${esc(s.name)}</h2><button class="x" onclick="closeModal()">&times;</button></div>
+    <div class="mb" style="background:#eceef1">${emailHead(s,run,rows.length)}
+    ${s.onlyIf&&!rows.length?'<div class="email" style="background:#fff3d6">No loads in this period — this report will not be sent.</div>':''}
+    ${s.format==='CSV'?csvPreview(rows):reportPaper(s.name,rows,fmtD(a)+(a!==b?' to '+fmtD(b):''),{cols:s.cols,time:s.time,run:run})}</div>
+    <div class="mf"><button class="btn" onclick="closeModal()">Close</button><button class="btn out-green" id="pvSend">${IC.send}Send Now</button><button class="btn red" onclick="closeModal();toast('Downloading ${esc(s.format==='CSV'?'CSV':'PDF')}')">${IC.dl}Download ${s.format==='CSV'?'CSV':'PDF'}</button></div>`,'wide');
+  $('#pvSend').onclick=()=>{ closeModal(); sendNow(s); };
+}
+function csvPreview(rows){
+  return `<div class="paper"><table><thead><tr><th>Date</th><th>Time</th><th>Docket</th><th>Driver</th><th>Truck</th><th>Customer</th><th>Collection Address</th><th>Tip Location</th><th>Permit</th><th>Category</th><th>Type</th><th>Weight</th><th>Rate</th></tr></thead><tbody>
+  ${rows.slice(0,40).map(l=>`<tr><td>${fmtD(l.date)}</td><td>${l.time}</td><td>${l.docket}</td><td>${esc(l.driver)}</td><td>${l.truck}</td><td>${esc(l.customer)}</td><td>${esc(l.coll)}</td><td>${esc(l.tip)}</td><td>${l.permit}</td><td>${esc(l.cat)}</td><td>${l.ewc}</td><td>${l.weight?l.weight.toFixed(2):''}</td><td>${l.rate??''}</td></tr>`).join('')||'<tr><td colspan="13" class="empty">No loads</td></tr>'}
+  </tbody></table></div>`;
+}
+function sendNow(s){
+  const rows=rowsFor(s,TODAY);
+  S.history.unshift({at:TODAY+' '+new Date().toTimeString().slice(0,5),sid:s.id,name:s.name,format:s.format,recips:s.recips.length,loads:rows.length,status:'Delivered',manual:true});
+  save(); toast(`${s.name} sent to ${s.recips.length} recipient(s)`); if(page==='hist') renderHist();
+}
+function renderHist(){
+  $('#histWrap').innerHTML=`<table class="dk"><thead><tr><th>Sent</th><th>Report Name</th><th>Format</th><th>Loads</th><th>Recipients</th><th>Sent By</th><th>Status</th><th style="width:120px">Action</th></tr></thead><tbody>
+  ${S.history.map((h,i)=>`<tr><td>${fmtD(h.at.slice(0,10))} ${h.at.slice(11)}</td><td><b>${esc(h.name)}</b></td><td>${fmtTag(h.format)}</td><td>${h.loads}</td><td>${h.recips}</td><td>${h.manual?'Office (Send Now)':'Schedule'}</td><td><span class="tag g">${h.status}</span></td>
+  <td><div class="acts"><button class="btn sm out-blue" data-hv="${i}">${IC.eye}View Report</button><button class="btn sm" data-hr="${i}">${IC.send}Resend</button></div></td></tr>`).join('')}</tbody></table>`;
+  document.querySelectorAll('[data-hv]').forEach(b=>b.onclick=()=>{ const h=S.history[b.dataset.hv]; const s=S.schedules.find(x=>x.id===h.sid)||S.schedules[0]; const d=h.at.slice(0,10); const rows=rowsFor(s,d); const [a,e]=rangeFor(s,d);
+    openModal(`<div class="mh"><h2>${esc(h.name)} — sent ${fmtD(d)}</h2><button class="x" onclick="closeModal()">&times;</button></div><div class="mb" style="background:#eceef1">${emailHead(s,d,rows.length)}${s.format==='CSV'?csvPreview(rows):reportPaper(s.name,rows,fmtD(a)+(a!==e?' to '+fmtD(e):''),{cols:s.cols,time:s.time,run:d})}</div>
+    <div class="mf"><button class="btn" onclick="closeModal()">Close</button><button class="btn red" onclick="closeModal();toast('Downloading report')">${IC.dl}Download</button></div>`,'wide'); });
+  document.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{ const h=S.history[b.dataset.hr]; const s=S.schedules.find(x=>x.id===h.sid); if(s) sendNow(s); else toast('Report resent'); renderHist(); });
+}
+
+/* ---------- schedule modal ---------- */
+$('#btnSchedule').onclick=()=>scheduleModal(null,{customer:F.customer||'',coll:F.coll||'',tip:F.tip||''});
+$('#btnNewSched').onclick=()=>scheduleModal(null,{});
+function scheduleModal(s,pre={}){
+  const isNew=!s;
+  s = s ? JSON.parse(JSON.stringify(s)) : Object.assign({name:'Daily Load Report',customer:'',coll:'',tip:'',freq:'Daily',first:nextWork(TODAY),time:'08:00',period:'rolling',num:1,unit:'Days',format:'PDF',cols:'full',onlyIf:true,active:true,recips:['office@coolcatplant.ie']},pre);
+  const opt=(vals,cur,all)=>`<option value="">${all}</option>`+vals.map(v=>`<option ${v===cur?'selected':''}>${esc(v)}</option>`).join('');
+  openModal(`<div class="mh"><h2>${isNew?'Schedule Report':'Edit Scheduled Report'}</h2><button class="x" onclick="closeModal()">&times;</button></div>
+  <div class="mb">
+    <div class="box"><h4>Schedule Options</h4><div class="g3">
+      <div><label class="lbl">Frequency of Delivery</label><select class="sel" id="sFreq">${['Daily','Weekly','Monthly'].map(v=>`<option ${v===s.freq?'selected':''}>${v}</option>`).join('')}</select></div>
+      <div><label class="lbl">Date of First Report</label><input type="date" class="inp" id="sFirst" value="${s.first}"></div>
+      <div><label class="lbl">Preferred Delivery Time</label><input type="time" class="inp" id="sTime" value="${s.time}"></div></div></div>
+    <div class="box"><h4>Customer / Site Options</h4><div class="g3">
+      <div><label class="lbl">Customer</label><select class="sel" id="sCust">${opt(uniq('customer'),s.customer,'All Customers')}</select></div>
+      <div><label class="lbl">Collection Address</label><select class="sel" id="sColl">${opt(uniq('coll'),s.coll,'All Collection Addresses')}</select></div>
+      <div><label class="lbl">Tip Location</label><select class="sel" id="sTip">${opt(uniq('tip'),s.tip,'All Tip Locations')}</select></div></div></div>
+    <div class="box"><h4>Period Covered in Report</h4>
+      <label class="radio"><input type="radio" name="per" value="rolling" ${s.period==='rolling'?'checked':''}><div><b>Rolling period ending the day before delivery.</b><small>Include loads for the number of days immediately before the day the email is sent.</small>
+        <div class="g2" style="margin-top:8px;max-width:360px"><div><label class="lbl">Number</label><input class="inp" id="sNum" type="number" min="1" value="${s.num}"></div><div><label class="lbl">Period Covered</label><select class="sel" id="sUnit">${['Days','Weeks','Months'].map(v=>`<option ${v===s.unit?'selected':''}>${v}</option>`).join('')}</select></div></div></div></label>
+      <label class="radio"><input type="radio" name="per" value="same" ${s.period==='same'?'checked':''}><div><b>Same day.</b><small>Include loads up to the preferred delivery time. If 17:00 is set, the report holds loads from 00:01 to 16:59 that day.</small></div></label>
+      <label class="radio"><input type="radio" name="per" value="week" ${s.period==='week'?'checked':''}><div><b>Full working week / calendar month.</b><small>Include the last full working week or calendar month before the day the email is sent.</small></div></label>
+    </div>
+    <div class="box"><h4>Report Options</h4><div class="g2">
+      <div><label class="lbl">Report Name</label><input class="inp" id="sName" value="${esc(s.name)}">
+        <label class="lbl" style="margin-top:10px">Report Layout</label><select class="sel" id="sCols"><option value="full" ${s.cols==='full'?'selected':''}>Office — with rates and values</option><option value="customer" ${s.cols==='customer'?'selected':''}>Customer — loads and tonnage only</option></select>
+        <label class="chk" style="margin-top:10px"><input type="checkbox" id="sOnly" ${s.onlyIf?'checked':''}>Don't send when there are no loads</label></div>
+      <div class="fmt"><label class="lbl">Format</label>
+        ${[['PDF','PDF (view as attachment to email)'],['CSV','CSV / Excel (view as attachment to email)'],['HTML','HTML (view inside email)'],['HTML & PDF','HTML & PDF']].map(([v,t])=>`<label><input type="radio" name="fmt" value="${v}" ${s.format===v?'checked':''}>${t}</label>`).join('')}</div></div></div>
+    <div class="box"><h4>Recipients</h4><div id="sRec"></div>
+      <div class="addr"><input class="inp" id="sEmail" placeholder="Enter email address..."><button class="btn dark" id="sAdd">Add Recipient</button></div></div>
+  </div>
+  <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn out-blue" id="sPrev">${IC.eye}Preview Report</button><button class="btn blue" id="sSave">${isNew?'Schedule Report':'Save Changes'}</button></div>`);
+  const recips=[...s.recips];
+  const drawR=()=>{ $('#sRec').innerHTML=recips.map((r,i)=>`<div class="recip">${esc(r)}<button data-rm="${i}">Remove</button></div>`).join('')||'<div class="muted" style="font-size:10.5px;color:var(--muted)">No recipients added</div>';
+    document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ recips.splice(+b.dataset.rm,1); drawR(); }); };
+  drawR();
+  const add=()=>{ const v=$('#sEmail').value.trim(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ toast('Enter a valid email address'); return; } if(!recips.includes(v)) recips.push(v); $('#sEmail').value=''; drawR(); };
+  $('#sAdd').onclick=add; $('#sEmail').addEventListener('keydown',e=>{ if(e.key==='Enter') add(); });
+  const collect=()=>Object.assign(s,{freq:$('#sFreq').value,first:$('#sFirst').value||TODAY,time:$('#sTime').value||'08:00',customer:$('#sCust').value,coll:$('#sColl').value,tip:$('#sTip').value,
+    period:document.querySelector('[name=per]:checked').value,num:Math.max(1,+$('#sNum').value||1),unit:$('#sUnit').value,name:$('#sName').value.trim()||'Load Report',cols:$('#sCols').value,
+    onlyIf:$('#sOnly').checked,format:document.querySelector('[name=fmt]:checked').value,recips:[...recips]});
+  $('#sPrev').onclick=()=>{ collect(); const run=nextRun(s); const rows=rowsFor(s,run); const [a,b]=rangeFor(s,run);
+    const holder=document.createElement('div'); holder.innerHTML=`<div class="box" style="background:#eceef1"><h4>Preview — next delivery ${fmtD(run)} ${s.time}</h4>${emailHead(s,run,rows.length)}${s.format==='CSV'?csvPreview(rows):reportPaper(s.name,rows,fmtD(a)+(a!==b?' to '+fmtD(b):''),{cols:s.cols,time:s.time,run:run})}</div>`;
+    const old=$('#mb-prev'); if(old) old.remove(); holder.id='mb-prev'; $('.mb').appendChild(holder); holder.scrollIntoView({behavior:'smooth'}); };
+  $('#sSave').onclick=()=>{ collect(); if(!recips.length){ toast('Add at least one recipient'); return; }
+    if(isNew){ s.id=S.nextId++; S.schedules.push(s); } else { const i=S.schedules.findIndex(x=>x.id===s.id); S.schedules[i]=s; }
+    save(); closeModal(); toast(isNew?`${s.name} scheduled — first report ${fmtD(nextRun(s))} at ${s.time}`:'Scheduled report updated'); if(page==='sched') renderSched(); };
+}
+
+/* ---------- dashboard ---------- */
+function renderDash(){
+  const today=LOADS.filter(l=>l.date===TODAY); $('#dashKpis').innerHTML=kpiHtml(stats(today));
+  $('#dashCust').innerHTML=`<table class="tbl"><thead><tr><th>Customer</th><th>Loads</th><th>Tonnage</th><th>Missing Rates</th></tr></thead><tbody>${groupRows(today,'customer').map(g=>`<tr><td>${esc(g.k)}</td><td>${g.s.n}</td><td>${g.s.t.toFixed(2)}</td><td>${g.s.missing?`<span class="norate">${g.s.missing}</span>`:'0'}</td></tr>`).join('')}</tbody></table>`;
+  $('#dashNext').innerHTML=`<table class="tbl dk"><thead><tr><th>Report</th><th>Next Delivery</th><th>Format</th></tr></thead><tbody>${S.schedules.filter(s=>s.active).map(s=>({s,d:nextRun(s)})).sort((a,b)=>(a.d+a.s.time).localeCompare(b.d+b.s.time)).map(({s,d})=>`<tr><td>${esc(s.name)}</td><td>${fmtD(d)} ${s.time}</td><td>${fmtTag(s.format)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+readF(); go('report');
+</script>
+</body>
+</html>
